@@ -86,3 +86,14 @@ dialog .neko-speech{left:82%;bottom:auto;top:calc(46% + min(9vw,13dvh));width:mi
 @media(max-height:620px) and (orientation:landscape){
  dialog .neko-speech{top:50%;left:50%;transform:translate(-50%,-50%);width:40vw}
 }
+.neko-settings{position:relative;letter-spacing:0;text-transform:none;order:0}
+.deskbar .neko-settings{order:-1}
+.neko-settings button,.neko-settings select{background:var(--bg);color:var(--lime);font:13px monospace;border:1px solid var(--line);border-radius:18px;width:auto;height:auto;padding:9px 14px}
+.neko-settings>div{position:absolute;bottom:calc(100% + 10px);right:0;width:min(270px,82vw);border:1px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 12px 40px #0005;padding:16px;color:var(--fg);font:14px Arial;z-index:10}
+.neko-settings label{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.neko-settings input{accent-color:var(--lime);width:60%}
+.neko-settings .listen{width:100%;background:var(--lime);color:var(--bg)}
+.deskbar{position:relative;z-index:8}
+.deskbar .neko-settings>div{top:calc(100% + 10px);bottom:auto;left:0;right:auto}
+@media(max-width:480px){.deskbar time{display:none}.deskbar{padding:9px}}
+.bar:has(.neko-settings button[aria-expanded=true]){z-index:6}

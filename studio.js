@@ -110,7 +110,7 @@ audio.onplaying=audio.onpause=audio.onemptied=playback
 function pauseTrack(){wanted=false;audio.pause()}
 $('#play').onclick=()=>audio.paused?loadTrack(current):pauseTrack()
 audio.volume=.55
-$('.volume input').oninput=e=>audio.volume=Number(e.target.value)
+$('.volume input').oninput=e=>nekoLive.musicVolume(Number(e.target.value))
 $('#seek').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/100}
 audio.ontimeupdate=()=>{
  const t=Math.floor(audio.currentTime)
@@ -253,6 +253,8 @@ const commands={
  os:()=>{if(!dialog.open)launch();openApp('terminal');return 'Acid OS запущена'},
  clear:()=>{log.textContent='';return ''}
 }
+Object.defineProperty(commands,'kira',{value:()=>{nekoLive.emit('kira');window.kiraRain()}})
+Object.defineProperty(commands,'neko',{value:()=>nekoLive.emit('neko')})
 function print(s){log.textContent+=s+'\n';log.scrollTop=log.scrollHeight}
 print('Привет! Введи help для списка команд.\n'+commands.help())
 $('form').onsubmit=e=>{
