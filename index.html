@@ -3,9 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>acid — разработчик и вайб-кодер</title>
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="acid.css"><script defer src="three.min.js"></script><script defer src="rhythm.js"></script><script defer src="cat.js"></script>
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="acid.css"><script defer src="three.min.js"></script><script defer src="rhythm.js"></script><script defer src="neko-art.js"></script><script defer src="neko-face.js"></script><script defer src="face.js"></script><script defer src="speech.js"></script><script defer src="neko.js"></script>
 <script defer src="studio.js"></script>
-<script defer src="glass/buttons.js"></script><script defer src="app.js"></script><script defer src="scene.js"></script><script defer src="site.js"></script>
+<script defer src="glass/buttons.js"></script><script defer src="app.js"></script><script defer src="site.js"></script>
 </head><body><div id="boot">acid<span>.</span></div>
 <div class="news"><button id="pauseNews" aria-label="Приостановить строку">Ⅱ</button><strong>ACID NEWS</strong><div><div id="feed">✳　Баг пропал после перезагрузки. Расследование зашло в тупик.　　 ✳　ИИ попросил уточнить задачу. Разработчик тоже хотел бы её уточнить.　　 ✳　Биткоин снова пошёл вправо. Аналитики подтвердили прогноз.　　 ✳　В проекте найден финальный файл final_v8_точно.js　　 </div></div></div>
 <div id="home">
@@ -19,15 +19,15 @@
 <p>Вайб-кодер, разработчик<br>и <span>degen</span></p>
 <div class="actions"><a class="cta" href="#projects">Мои проекты <b>↘</b></a><a href="#contacts">Связаться <b>↗</b></a></div>
 </div>
-<div class="art"><canvas id="cat" tabindex="0" aria-label="Кот Acid. Вращай мышью или стрелками, нажми для реакции"></canvas><canvas id="cloud" hidden aria-label="Трёхмерная фигура. Вращай мышью или стрелками клавиатуры" tabindex="0"></canvas></div>
+<div class="art"><canvas id="cat" role="button" tabindex="0" aria-label="NEKO — двигай курсор или нажми"></canvas></div>
 </main>
 <div class="bar"><a href="#map"><b>↓</b> Карта сайта</a>
-<div class="controls"><button aria-label="Предыдущая фигура">←</button><output>ACID // 01</output><button aria-label="Следующая фигура">→</button></div></div>
+</div>
 </div>
 <section id="map"><small><i></i> Navigation</small><h2>Карта<span>.</span></h2>
 <div class="nodes"><a href="#home">01　Главная</a><a href="#digests">02　Дайджесты</a><a href="#projects">03　Проекты</a><a href="#about">04　Обо мне</a><a href="#studio">05　Acid FM + OS</a><a href="#contacts">06　Связь</a></div></section>
 <section id="digests"><small><i></i> Acid log</small><h2>Дайджесты<span>.</span></h2>
-<details open><summary>Как оживает кот <b>+</b></summary><p>У кота нет записанной анимации. Положение курсора задаёт направление взгляда, а голова догоняет его с небольшой задержкой. Попробуй покрутить кота и нажать на визор.</p></details>
+<details open><summary>Как танцует NEKO <b>+</b></summary><p>NEKO следит за курсором. Нажми на неё, а затем открой Acid OS и включи музыку в Acid FM. Движения NEKO меняются вместе с ритмом и басом.</p></details>
 <details><summary>Откуда музыка в Acid FM <b>+</b></summary><p>Треки синтезируются прямо в браузере. В студии можно перемотать запись или выбрать свой аудиофайл. Он останется на твоём устройстве.</p></details></section>
 <section id="about"><small><span>01 /</span> Обо мне</small><h2>Пишу код и экспериментирую с ИИ<span>.</span></h2>
 <p>Работаю с разными языками программирования. Люблю проверять идеи в коде и сравнивать, как с одной задачей справляются разные ИИ-инструменты. Ещё увлекаюсь криптовалютами и Web3.</p></section>
@@ -36,7 +36,7 @@
 <section id="projects"><small><span>03 /</span> Проекты</small>
 <h2>Мои проекты<span>.</span></h2>
 <details><summary>Интерактивное портфолио <b>+</b></summary>
-<p>Стрелки под котом переключают сцену. Можно вращать три фигуры, собранные из тысяч точек. Координаты каждой точки рассчитываются в браузере. Попробуй потянуть фигуру и переключить форму стрелками.</p>
+<p>На главной NEKO следит за курсором и меняет выражение лица по клику. В Acid OS она двигается в такт музыке из Acid FM.</p>
 <small>JavaScript · Canvas · SL UI Library</small><a class="cta" href="#home">К сцене ↗</a></details><div id="works"></div>
 </section>
 <section id="extras"><small><i></i> Open source</small><p id="stats" style="margin:22px 0">GitHub · @cryptonikgem-sys</p><div id="repos" class="nodes"></div><h2>Мой вклад<span>.</span></h2><a href="https://github.com/cryptonikgem-sys?tab=repositories">Репозитории на GitHub <b>↗</b></a>
@@ -58,12 +58,7 @@
 </section><footer>© acid 2026 <a href="#home">Наверх ↑</a></footer>
 <dialog aria-label="Acid OS"><div class="deskbar"><strong>acid<span>.OS</span></strong><time></time><button id="exit">Выйти ×</button></div>
 <div id="desktop"></div>
-<canvas id="osCat" tabindex="0" role="button" aria-label="Acid Cat"></canvas><div id="workspace"></div>
+<canvas id="osCat" tabindex="0" role="button" aria-label="NEKO"></canvas><div id="workspace"></div>
 <template id="window-template"><div class="win" role="group"><div class="handle"><strong></strong><button aria-label="Свернуть окно">−</button><button aria-label="Закрыть окно">×</button></div><div class="pane"></div></div></template>
 </dialog>
 <div id="cursor"></div></body></html>
-
-
-
-
-

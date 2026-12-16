@@ -4,19 +4,19 @@ const en=localStorage.acidLang==='en'
 $('#lang').textContent=en?'RU':'EN'
 $('#lang').onclick=()=>{localStorage.acidLang=en?'ru':'en';location.reload()}
 const words={
-'Главная':'Home','Карта':'Map','Дайджесты':'Digests','Проекты':'Projects','Обо мне':'About','Связь':'Contact','Вайб-кодер, разработчик':'Vibe coder, developer','и':'and','Мои проекты':'My projects','Связаться':'Get in touch','Карта сайта':'Site map','Как оживает кот':'Bringing the cat to life','Откуда музыка в Acid FM':'How Acid FM works','Пишу код и экспериментирую с ИИ':'I code and experiment with AI','Стек портфолио':'Tech stack','Интерактивное портфолио':'Interactive portfolio','К сцене ↗':'View scene ↗','Мой вклад':'Contributions','Репозитории на GitHub':'GitHub repositories','Под заказ':'Custom work','Обсудить разработку':'Discuss a project','Студия':'Studio','Громкость':'Volume','+ Свой трек':'+ Local track','Контакты':'Contacts','На связи':'Get in touch','Наверх ↑':'Back to top ↑','Выйти ×':'Exit ×','Терминал':'Terminal','Стек':'Stack','Пауза':'Pause'
+'Главная':'Home','Карта':'Map','Дайджесты':'Digests','Проекты':'Projects','Обо мне':'About','Связь':'Contact','Вайб-кодер, разработчик':'Vibe coder, developer','и':'and','Мои проекты':'My projects','Связаться':'Get in touch','Карта сайта':'Site map','Как танцует NEKO':'How NEKO dances','Откуда музыка в Acid FM':'How Acid FM works','Пишу код и экспериментирую с ИИ':'I code and experiment with AI','Стек портфолио':'Tech stack','Интерактивное портфолио':'Interactive portfolio','К сцене ↗':'View scene ↗','Мой вклад':'Contributions','Репозитории на GitHub':'GitHub repositories','Под заказ':'Custom work','Обсудить разработку':'Discuss a project','Студия':'Studio','Громкость':'Volume','+ Свой трек':'+ Local track','Контакты':'Contacts','На связи':'Get in touch','Наверх ↑':'Back to top ↑','Выйти ×':'Exit ×','Терминал':'Terminal','Стек':'Stack','Пауза':'Pause'
 }
 const prefixes={
 '✳':'✳　Bug gone after reboot. Investigation ongoing.　　 ✳　AI asked for clarification. So did the developer.　　 ✳　Bitcoin moved right again.　　 ✳　New release: final_v8_really_final.js　　 ',
-'У кота':'The cat follows your pointer with a slight delay. Drag to turn it or tap the visor for a wink.',
+'NEKO следит':'NEKO follows the pointer. Tap her, then open Acid OS and play music in Acid FM. Her dance follows the rhythm and bass.',
 'Треки':'Acid FM synthesizes music in your browser. You can also play local audio files without uploading them.',
 'Работаю':'I work in several languages and compare AI tools by building things with them. I also explore crypto and Web3.',
-'Стрелки':'Switch scenes with the arrows below the cat. Drag to rotate three sculptures made of thousands of points in your browser.',
+'На главной NEKO':'NEKO follows your pointer and reacts to clicks. In Acid OS, she dances to music from Acid FM.',
 'Привет!':'Hi! Type help for commands.',
 'Семантическая':'Semantic markup, dialogs and audio.',
 'Две цветовые':'Themes, responsive layout and cursor motion.',
 'Логика':'Terminal, audio synthesis and window management.',
-'Проекция':'42,000 points projected from 3D space.',
+'Анимация NEKO':'NEKO’s animation, hair motion and facial expressions.',
 'Компонент':'Glass toggles light, system and dark modes.',
 'Хранение':'Source code and version history.',
 'Неизвестная':'Unknown command. Try help.',
