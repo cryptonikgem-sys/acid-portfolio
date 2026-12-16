@@ -3,11 +3,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>acid — разработчик и вайб-кодер</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+<script defer src="studio.js"></script>
 <script defer src="glass/buttons.js"></script><script defer src="app.js"></script><script defer src="scene.js"></script>
 </head><body>
+<div class="news"><button id="pauseNews" aria-label="Приостановить строку">Ⅱ</button><strong>ACID NEWS</strong><div><div id="feed">✳　Баг пропал после перезагрузки. Расследование зашло в тупик.　　 ✳　ИИ попросил уточнить задачу. Разработчик тоже хотел бы её уточнить.　　 ✳　Биткоин снова пошёл вправо. Аналитики подтвердили прогноз.　　 ✳　В проекте найден финальный файл final_v8_точно.js　　 </div></div></div>
 <div id="home">
 <header><a href="#home" class="logo" aria-label="acid, главная"><svg viewBox="0 0 52 36" width="49" fill="currentColor"><path d="M0 34 20 2h11l6 32H27l-1-6H14l-4 6ZM18 21h7l-1.6-10Z"/><circle fill="var(--lime)" cx="45" cy="29" r="5"/></svg></a>
-<nav><a href="#about">Обо мне</a><a href="#projects">Проекты</a><a href="#contacts">Контакты</a></nav>
+<nav><a href="#about">Обо мне</a><a href="#projects">Проекты</a><a href="#contacts">Контакты</a><button class="launch">▣ Acid OS</button></nav>
 <div class="glass-toggle" data-glass-toggle="theme"></div></header>
 <main>
 <div class="intro">
@@ -23,14 +26,31 @@
 </div>
 <section id="about"><small><span>01 /</span> Обо мне</small><h2>Пишу код и экспериментирую с ИИ<span>.</span></h2>
 <p>Работаю с разными языками программирования. Люблю проверять идеи в коде и сравнивать, как с одной задачей справляются разные ИИ-инструменты. Ещё увлекаюсь криптовалютами и Web3.</p></section>
-<section id="projects"><small><span>02 /</span> Проекты</small>
+<section id="stack"><small><span>02 /</span> Стек портфолио</small>
+<div id="tech"></div><p id="info" aria-live="polite"></p></section>
+<section id="projects"><small><span>03 /</span> Проекты</small>
 <h2>Мои проекты<span>.</span></h2>
 <details><summary>Интерактивное портфолио <b>+</b></summary>
 <p>На первом экране можно вращать три фигуры, собранные из тысяч точек. Координаты каждой точки рассчитываются в браузере. Попробуй потянуть фигуру и переключить форму стрелками.</p>
 <small>JavaScript · Canvas · SL UI Library</small><a class="cta" href="#home">К сцене ↗</a></details>
 </section>
-<section id="contacts"><small><span>03 /</span> Контакты</small><h2>На связи<span>.</span></h2>
+<section id="studio"><small><span>04 /</span> Студия <button class="launch">▣ Acid OS</button></small>
+<div class="panels">
+<article id="terminal"><small><i></i> acid@local ~</small>
+<pre role="log"></pre><form><span>❯</span> <input aria-label="Команда терминала" autocomplete="off" spellcheck="false" placeholder="help" maxlength="100"><button aria-label="Выполнить">↵</button></form></article>
+<article id="player"><small><i></i> Acid FM</small>
+<div class="wave"></div><strong id="track"></strong>
+<audio preload="metadata"></audio>
+<div class="transport"><button id="play" aria-label="Воспроизвести">▶</button><input id="seek" aria-label="Позиция" type="range" min="0" max="100" step=".1" value="0"><code id="elapsed">0:00</code></div>
+<label class="volume">Громкость <input aria-label="Громкость" type="range" min="0" max="1" step=".01" value=".55"></label>
+<div class="playlist"><button aria-label="Предыдущий трек">←</button><button id="pick">+ Свой трек</button><input type="file" accept="audio/*" hidden><button aria-label="Следующий трек">→</button></div></article>
+</div></section>
+<section id="contacts"><small><span>05 /</span> Контакты</small><h2>На связи<span>.</span></h2>
 <a href="https://t.me/acidmthrfckr" target="_blank" rel="noopener">Telegram <em>@acidmthrfckr</em> <b>↗</b></a>
 <a href="https://github.com/cryptonikgem-sys" target="_blank" rel="noopener">GitHub <em>cryptonikgem-sys</em> <b>↗</b></a>
 </section><footer>© acid 2026 <a href="#home">Наверх ↑</a></footer>
+<dialog aria-label="Acid OS"><div class="deskbar"><strong>acid<span>.OS</span></strong><time></time><button id="exit">Выйти ×</button></div>
+<div id="desktop"></div>
+<div id="win" hidden><div id="handle"><strong></strong><button aria-label="Закрыть окно">×</button></div><div id="pane"></div></div>
+</dialog>
 <div id="cursor"></div></body></html>

@@ -21,7 +21,7 @@ host.shadowRoot.adoptedStyleSheets=[...host.shadowRoot.adoptedStyleSheets,skin]
 addEventListener('pagehide',e=>{if(!e.persisted)control.destroy()})
 const dot=document.querySelector('#cursor')
 addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||e.target===host){document.body.classList.remove('custom');return}
+ if(e.pointerType!=='mouse'||e.target===host||e.target.closest('audio,input,dialog')){document.body.classList.remove('custom');return}
  document.body.classList.add('custom')
  dot.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'
  dot.classList.toggle('hover',!!e.target.closest('button,a,summary,canvas'))

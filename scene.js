@@ -26,8 +26,13 @@ document.querySelectorAll('.controls button').forEach((el,i)=>el.onclick=()=>{
  shape=(shape+(i?1:2))%3;tx=.21;ty=-.29;build()
 })
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
-canvas.onlostpointercapture=()=>drag=null
+let mouse=null
+const motion=new Float32Array(420*100*4)
+canvas.onpointerleave=()=>mouse=null
+canvas.onlostpointercapture=()=>{drag=null;mouse=null}
 canvas.onpointermove=e=>{
+ const box=canvas.getBoundingClientRect()
+ mouse=[(e.clientX-box.left)/box.width*2-1,(e.clientY-box.top)/box.height*2-1]
  if(drag){ty+=(e.clientX-drag.clientX)*.009;tx-=(e.clientY-drag.clientY)*.009;drag=e}
 }
 canvas.onkeydown=e=>{
@@ -41,7 +46,7 @@ new ResizeObserver(()=>canvas.width=canvas.height=Math.min(1500,Math.round(canva
 let prev=0,time=0
 function frame(now){
  requestAnimationFrame(frame)
- if(!visible||now-prev<30)return
+ if(!visible||document.querySelector('dialog').open||now-prev<30)return
  const dt=Math.min(60,now-prev);prev=now
  if(!drag&&!reduced.matches)time+=dt*.00032
  ax+=(tx-ax)*.15;ay+=(ty-ay)*.15
@@ -50,13 +55,29 @@ function frame(now){
  const s=canvas.width/2,light=document.documentElement.classList.contains('light')
  ctx.clearRect(0,0,s*2,s*2)
  ctx.fillStyle=light?'#426f00':'#bcff32'
+ let j=0
  for(const [x,y,z,n,m,l] of points){
   const X=x*cb+z*sb,Z=z*cb-x*sb,Y=y*ca-Z*sa,D=y*sa+Z*ca
   const normal=(l*cb-n*sb)*ca+m*sa
   const glow=Math.pow(1-Math.abs(normal),3)
   const k= .90*s/(1-.18*D),r=s*(.0032+.0018*D+.0014*glow)
   ctx.globalAlpha=Math.min(1,(.43+.3*D+.55*glow+.2*normal)*(normal<0?.46:1))
-  ctx.fillRect(s+k*(X*cc-Y*sc),s+k*(Y*cc+X*sc),r,r)
+  let px=k*(X*cc-Y*sc),py=k*(Y*cc+X*sc)
+  if(!reduced.matches){
+   const ox=motion[j],oy=motion[j+1]
+   let vx=motion[j+2]*.8-ox*.09,vy=motion[j+3]*.8-oy*.09
+   if(mouse){
+    const dx=px/s+ox-mouse[0],dy=py/s+oy-mouse[1],d=dx*dx+dy*dy
+    if(d<.055){
+     const force=(1-d/.055)**2*.52
+     vx+=(dx-dy*.35)*force;vy+=(dy+dx*.35)*force
+    }
+   }
+   motion[j+2]=vx;motion[j+3]=vy
+   px+=s*(motion[j]=ox+vx);py+=s*(motion[j+1]=oy+vy)
+   j+=4
+  }
+  ctx.fillRect(s+px,s+py,r,r)
  }
 }
 requestAnimationFrame(frame)
