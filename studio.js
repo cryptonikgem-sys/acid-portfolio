@@ -54,17 +54,35 @@ function render(song){
    pcm[k]+=sample*28000*Math.min(1,(length-k)/rate)
   }
  }
- return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}))
+ return buffer
 }
+const workerURL=URL.createObjectURL(new Blob([render.toString(),
+ '\nonmessage=({data})=>{const pcm=render(data);postMessage(pcm,[pcm])}'],{type:'text/javascript'}))
+const synth=new Worker(workerURL)
+URL.revokeObjectURL(workerURL)
 const audio=$('audio'),pick=$('[type=file]'),names=['Neon Drift','Slow Commit','Kernel Rush'],urls=[]
-let current=0
+let current=0,wanted=false
+const queue=[]
+synth.onmessage=({data})=>{
+ const index=queue.shift()
+ urls[index]=URL.createObjectURL(new Blob([data],{type:'audio/wav'}))
+ if(index===current)loadTrack(index,wanted)
+ if(urls[0]&&urls[1]&&urls[2])synth.terminate()
+}
 function loadTrack(index,play=true){
  current=(index+names.length)%names.length
+ wanted=play
  $('#track').textContent=String(current+1).padStart(2,'0')+' / '+names[current]
- audio.src=urls[current]??=render(current)
+ if(!urls[current]){
+  audio.pause()
+  $('#track').textContent+=' …'
+  if(!queue.includes(current)){queue.push(current);synth.postMessage(current)}
+  return
+ }
+ if(audio.src!==urls[current])audio.src=urls[current]
  if(play)audio.play().catch(e=>{if(e.name!=='AbortError')$('#track').textContent='Не удалось воспроизвести трек'})
 }
-loadTrack(0,false)
+$('#track').textContent='01 / '+names[0]
 $('.playlist button').onclick=()=>loadTrack(current-1)
 $('.playlist button:last-child').onclick=audio.onended=()=>loadTrack(current+1)
 $('#pick').onclick=()=>pick.click()
@@ -87,7 +105,8 @@ function playback(){
  $('#play').ariaLabel=on?'Пауза':'Воспроизвести'
 }
 audio.onplaying=audio.onpause=audio.onemptied=playback
-$('#play').onclick=()=>audio.paused?audio.play().catch(()=>$('#track').textContent='Выбери другой файл'):audio.pause()
+function pauseTrack(){wanted=false;audio.pause()}
+$('#play').onclick=()=>audio.paused?loadTrack(current):pauseTrack()
 audio.volume=.55
 $('.volume input').oninput=e=>audio.volume=Number(e.target.value)
 $('#seek').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/100}
@@ -97,9 +116,9 @@ audio.ontimeupdate=()=>{
  $('#elapsed').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 }
 
-const dialog=$('dialog'),win=$('#win'),pane=$('#pane'),handle=$('#handle')
+const dialog=$('dialog')
 const apps={terminal:['>_','Терминал'],projects:['▰','Проекты'],about:['Aa','about.txt'],stack:['{ }','Стек'],player:['♫','Acid FM'],contacts:['@','Контакты']}
-let marker
+
 function relocate(node,parent,before=null){
  if(parent.moveBefore)parent.moveBefore(node,before)
  else {
@@ -108,23 +127,97 @@ function relocate(node,parent,before=null){
   if(resume)audio.play().catch(()=>{})
  }
 }
-function closeWindow(){
- if(marker){relocate(pane.firstElementChild,marker.parentNode,marker);marker.remove();marker=null}
- win.hidden=true
+const workspace=$('#workspace'),running=new Map(),icons=new Map()
+let layer=0
+function front(w){
+ if(w.minimized)return
+ w.el.style.zIndex=++layer
+ for(const item of running.values())item.el.classList.toggle('active',item===w)
 }
-function openApp(id){
- closeWindow()
- const node=$('#'+id)
- marker=document.createComment(id)
+function topWindow(){
+ return [...running.values()].filter(w=>!w.minimized).sort((a,b)=>b.el.style.zIndex-a.el.style.zIndex)[0]
+}
+function place(w,x,y){
+ const el=w.el
+ el.style.left=Math.max(0,Math.min(x,workspace.clientWidth-el.offsetWidth))+'px'
+ el.style.top=Math.max(0,Math.min(y,workspace.clientHeight-el.offsetHeight))+'px'
+}
+function closeWindow(w){
+ w.animation?.cancel()
+ relocate(w.node,w.marker.parentNode,w.marker)
+ w.marker.remove();w.el.remove();running.delete(w.id)
+ w.icon.removeAttribute('data-state')
+ w.icon.setAttribute('aria-expanded','false')
+ frontIfPresent()
+}
+function frontIfPresent(){
+ const next=topWindow()
+ if(next)front(next)
+}
+function fold(w,down){
+ const {el,icon}=w
+ w.minimized=down
+ el.inert=down
+ el.hidden=false
+ icon.dataset.state=down?'minimized':'open'
+ icon.setAttribute('aria-expanded',String(!down))
+ if(down){icon.focus({preventScroll:true});frontIfPresent()}
+ else {place(w,el.offsetLeft,el.offsetTop);front(w)}
+ if(w.animation){w.animation.reverse();return}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.hidden=down;return}
+ // Aim at the actual dock tile, including after a drag or resize.
+ const a=el.getBoundingClientRect(),b=icon.querySelector('b').getBoundingClientRect()
+ const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2
+ const frames=[
+  {transform:'none',opacity:1},
+  {transform:'translate('+dx*.36+'px,'+dy*.28+'px) perspective(800px) rotateX(-42deg) scale(.67,.89)',offset:.42,opacity:1},
+  {transform:'translate('+dx*.89+'px,'+dy*.76+'px) scale(.13,.5)',offset:.78,opacity:.9},
+  {transform:'translate('+dx+'px,'+dy+'px) scale(.035,.045)',opacity:0}
+ ]
+ w.animation=el.animate(frames,{duration:420,easing:'cubic-bezier(.36,0,.32,1)',direction:down?'normal':'reverse'})
+ w.animation.onfinish=()=>{el.hidden=w.minimized;w.animation=null}
+}
+function openApp(id,toggle=false){
+ const existing=running.get(id)
+ if(existing){
+  if(toggle||existing.minimized)fold(existing,!existing.minimized)
+  else front(existing)
+  return
+ }
+ const node=$('#'+id),icon=icons.get(id),marker=document.createComment(id)
+ const el=$('#window-template').content.firstElementChild.cloneNode(true)
+ const handle=el.querySelector('.handle'),pane=el.querySelector('.pane')
+ const w={id,node,marker,icon,el,minimized:false}
+ el.id='window-'+id
+ el.setAttribute('aria-label',apps[id][1])
+ handle.firstChild.textContent=apps[id][1]
+ workspace.append(el)
  node.before(marker);relocate(node,pane)
- win.hidden=false;win.removeAttribute('style');handle.firstChild.textContent=apps[id][1]
- pane.scrollTop=0
- if(id==='terminal')$('form input').focus()
+ const shift=running.size*32
+ running.set(id,w)
+ icon.dataset.state='open';icon.setAttribute('aria-expanded','true')
+ const x=(workspace.clientWidth-el.offsetWidth)/2
+ place(w,x+Math.min(x,shift)-Math.min(x,48),12+shift)
+ front(w)
+ el.onpointerdown=el.onfocusin=()=>front(w)
+ handle.querySelector('button').onclick=()=>fold(w,true)
+ handle.lastElementChild.onclick=()=>closeWindow(w)
+ handle.onpointerdown=e=>{
+  if(e.target.closest('button')||w.animation)return
+  const x=e.clientX-el.offsetLeft,y=e.clientY-el.offsetTop
+  handle.setPointerCapture(e.pointerId)
+  handle.onpointermove=p=>place(w,p.clientX-x,p.clientY-y)
+ }
+ handle.onlostpointercapture=()=>handle.onpointermove=null
+ if(id==='terminal')$('form input').focus({preventScroll:true})
 }
 for(const [id,[symbol,name]] of Object.entries(apps)){
  const icon=document.createElement('button')
  icon.innerHTML='<b>'+symbol+'</b>'+name
- icon.onclick=()=>openApp(id)
+ icon.title=name
+ icon.setAttribute('aria-expanded','false')
+ icon.onclick=()=>openApp(id,true)
+ icons.set(id,icon)
  $('#desktop').append(icon)
 }
 function launch(){
@@ -132,21 +225,15 @@ function launch(){
 }
 document.querySelectorAll('.launch').forEach(b=>b.onclick=launch)
 $('#exit').onclick=()=>dialog.close()
-dialog.onclose=closeWindow
-dialog.oncancel=e=>{if(!win.hidden){e.preventDefault();closeWindow()}}
-$('#handle button').onclick=closeWindow
-pane.onclick=e=>{if(e.target.closest('[href="#home"]')){closeWindow();dialog.close()}}
-handle.onpointerdown=e=>{
- if(e.target.closest('button'))return
- const x=e.clientX-win.offsetLeft,y=e.clientY-win.offsetTop
- handle.setPointerCapture(e.pointerId)
- handle.onpointermove=p=>{
-  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,p.clientX-x))+'px'
-  win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,p.clientY-y))+'px'
- }
+dialog.onclose=()=>{for(const w of running.values())closeWindow(w)}
+dialog.oncancel=e=>{
+ const w=topWindow()
+ if(w){e.preventDefault();closeWindow(w)}
 }
-handle.onlostpointercapture=()=>handle.onpointermove=null
-addEventListener('resize',()=>win.removeAttribute('style'))
+workspace.onclick=e=>{if(e.target.closest('[href="#home"]'))dialog.close()}
+new ResizeObserver(()=>{
+ for(const w of running.values())if(!w.el.hidden)place(w,w.el.offsetLeft,w.el.offsetTop)
+}).observe(workspace)
 function clock(){$('time').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
 clock();setInterval(clock,10000)
 
@@ -158,8 +245,8 @@ const commands={
  stack:()=>Object.keys(stack).join(' · '),
  projects:()=>'Интерактивное портфолио — Canvas, Acid OS и Acid FM.',
  contact:()=>'Telegram → t.me/acidmthrfckr\nGitHub → github.com/cryptonikgem-sys',
- play:()=>{audio.play().catch(()=>print('Выбери другой трек'));return $('#track').textContent},
- pause:()=>{audio.pause();return 'Пауза'},
+ play:()=>{loadTrack(current);return $('#track').textContent},
+ pause:()=>{pauseTrack();return 'Пауза'},
  next:()=>{loadTrack(current+1);return $('#track').textContent},
  os:()=>{if(!dialog.open)launch();openApp('terminal');return 'Acid OS запущена'},
  clear:()=>{log.textContent='';return ''}
