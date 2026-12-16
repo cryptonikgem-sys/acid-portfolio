@@ -1,4 +1,4 @@
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector('#cloud'),ctx=canvas.getContext('2d')
 const {sin,cos,PI}=Math,tau=PI*2
 let shape=0,ax=.21,ay=-.29,tx=ax,ty=ay,drag,visible=false
 const points=new Float32Array(420*100*6)
@@ -25,12 +25,15 @@ function build(){
    points[index++]=x;points[index++]=y;points[index++]=z
   }
  }
- document.querySelector('output').textContent='0'+(shape+1)+' / 03'
+ document.querySelector('output').textContent=canvas.hidden?'ACID // 01':'FORM // 0'+(shape+2)
  wake()
 }
 build()
 document.querySelectorAll('.controls button').forEach((el,i)=>el.onclick=()=>{
- shape=(shape+(i?1:2))%3;tx=.21;ty=-.29;build()
+  const next=((canvas.hidden?0:shape+1)+(i?1:3))%4
+ canvas.hidden=!next
+ document.querySelector('#cat').hidden=!!next
+ shape=Math.max(0,next-1);tx=.21;ty=-.29;build()
 })
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
 let mouse=null
@@ -120,4 +123,5 @@ function frame(now){
  ctx.putImageData(imageData,0,0)
  if(!reduced.matches||Math.abs(tx-ax)+Math.abs(ty-ay)>.001)wake()
 }
+
 

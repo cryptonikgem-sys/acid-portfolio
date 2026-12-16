@@ -32,8 +32,9 @@ for(const [name,desc] of Object.entries(stack)){
 $('#tech button').click()
 
 // Generate local mono PCM tracks, so seeking and transport use native audio controls.
+const steps=[.155,.19,.132]
 function render(song){
- const rate=22050,step=[.155,.19,.132][song],length=Math.floor(rate*step*256)
+ const rate=22050,step=steps[song],length=Math.floor(rate*step*256)
  const buffer=new ArrayBuffer(44+length*2),view=new DataView(buffer)
  for(const [offset,label] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
   Array.from(label,(c,i)=>view.setUint8(offset+i,c.charCodeAt(0)))
@@ -56,7 +57,7 @@ function render(song){
  }
  return buffer
 }
-const workerURL=URL.createObjectURL(new Blob([render.toString(),
+const workerURL=URL.createObjectURL(new Blob(["const steps="+JSON.stringify(steps)+";",render.toString(),
  '\nonmessage=({data})=>{const pcm=render(data);postMessage(pcm,[pcm])}'],{type:'text/javascript'}))
 const synth=new Worker(workerURL)
 URL.revokeObjectURL(workerURL)
@@ -71,6 +72,7 @@ synth.onmessage=({data})=>{
 }
 function loadTrack(index,play=true){
  current=(index+names.length)%names.length
+
  wanted=play
  $('#track').textContent=String(current+1).padStart(2,'0')+' / '+names[current]
  if(!urls[current]){
@@ -270,3 +272,6 @@ input.onkeydown=e=>{
  input.value=history[cursor]||''
 }
 })()
+
+
+

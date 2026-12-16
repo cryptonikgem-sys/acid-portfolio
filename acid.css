@@ -1,0 +1,61 @@
+:root{--bg:#060708;--lime:#b6ff16;--pane:linear-gradient(125deg,#ffffff12,#83868d07);--pad:7vw}
+body{background:radial-gradient(520px at var(--x,72%) var(--y,50%),#93ff0012,transparent) fixed,var(--bg);overflow-x:hidden}
+#home{background-size:64px 64px;background-image:radial-gradient(var(--line) .8px,transparent 1px);background-size:24px 24px}
+header,.nodes a,details,.panels article,.controls,.actions a:not(.cta){border:1px solid var(--line);box-shadow:inset 0 1px 1px #ffffff18,0 12px 40px #0001;background:var(--pane);backdrop-filter:blur(20px);border-radius:26px}
+header{margin-top:22px;padding:0 22px;height:76px;border-radius:44px}
+nav{position:static;transform:none;gap:2vw;font-size:14px}
+.tools{display:flex;align-items:center;gap:6px}
+.tools button{font:14px monospace;width:38px;height:38px}
+#sound[aria-pressed=true]{color:var(--bg);background:var(--lime)}
+h1{font:bold italic clamp(120px,15vw,290px)/.95 Arial;letter-spacing:-.095em;margin:.07em 0 .16em -.04em}
+.intro small{color:var(--lime)}
+.intro p{font-size:clamp(23px,2.4vw,48px);color:var(--fg)}
+.actions{gap:12px}.actions a:not(.cta){padding:15px 20px;border-radius:44px}
+.art{background:radial-gradient(closest-side,#aeff0038,transparent);width:min(50vw,73vh)}
+.art:before,.art:after{content:'';position:absolute;inset:5%;border:1px dashed #b6ff1650;border-radius:100%;pointer-events:none;animation:orbit 85s linear infinite}
+.art:after{inset:11%;border-style:solid;border-color:#acff1322}
+canvas{z-index:1;aspect-ratio:1}
+.controls{padding:5px;font:12px monospace}.controls button{border:0;background:#8882}.controls button:hover{background:var(--lime)}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.nodes a{padding:30px;font-size:22px;overflow-wrap:anywhere}
+.nodes a:after{content:'↗';float:right;color:var(--lime)}
+.nodes a:hover,details:hover{border-color:var(--lime)}
+.nodes small{margin-top:20px;color:var(--muted)}
+details{padding:0 4%;margin-bottom:16px}details[open]{padding-bottom:32px}
+summary{border:0;font-size:clamp(20px,2.4vw,42px)}
+section{padding:6vw 0;scroll-margin-top:16px}
+section:target, #home:target main{animation:enter .6s ease-out}
+#boot{position:fixed;inset:0;display:grid;place-content:center;grid-auto-flow:column;background:#050605;color:white;font:italic bold 14vw Arial;letter-spacing:-.09em;z-index:150;animation:boot 1.15s forwards;pointer-events:none}
+#boot span{animation:enter .45s alternate infinite}
+@keyframes boot{65%{clip-path:inset(0)}100%{clip-path:inset(50% 0);visibility:hidden}}
+@keyframes enter{from{opacity:0;transform:translateY(25px);filter:blur(7px)}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(max-width:1050px){
+ header{height:auto;flex-wrap:wrap;padding:10px 14px;border-radius:26px;gap:10px}
+ nav{order:3;flex:0 0 100%;display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:8px}
+ header nav a,header nav a:first-child{display:block;padding:6px 0}
+ .logo{display:block}.actions a:not(.cta),.actions a.cta{padding:12px 15px}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ header{margin-top:12px}nav{grid-template-columns:repeat(3,1fr);font-size:13px;gap:0}
+ :root{--pad:5vw}.art{width:min(88vw,48vh);margin:0 auto}
+ h1{font-size:min(27vw,160px)}main{padding-top:26px}.actions{gap:8px;margin-top:18px}
+ .actions a:not(.cta),.actions a.cta{padding:10px 13px;gap:7px;font-size:13px}
+ section{padding:50px 0}.bar{height:74px}.controls{font-size:10px}
+ .tools button{width:32px;height:32px}.tools{gap:3px}.glass-toggle{width:105px}
+}
+@media(prefers-reduced-motion:reduce){#boot{display:none}*,*:before,*:after{animation:none!important}}
+
+dialog:before{left:33%;font-size:24vw}
+#osCat{position:absolute;top:46%;left:82%;transform:translate(-50%,-50%);width:min(34vw,58dvh);height:auto;touch-action:none;filter:drop-shadow(0 15px 32px #9eff0026);transition:left .32s,top .32s,width .32s}
+#workspace{pointer-events:none}
+#workspace .win{pointer-events:auto}
+dialog:has(.win:not([inert])) #osCat{left:82%;width:min(32vw,56dvh)}
+#workspace:has(.win:not([inert])){margin-right:35vw}
+@media(max-width:850px) and (orientation:portrait){
+ #osCat{left:79%;width:min(40vw,40dvh)}
+ dialog:has(.win:not([inert])) #osCat{left:78%;top:calc(68px + 11dvh);width:min(40vw,22dvh)}
+ #workspace:has(.win:not([inert])){margin-right:6px;margin-top:22dvh}
+ #workspace .pane{max-height:calc(78dvh - 219px)}
+}
+
