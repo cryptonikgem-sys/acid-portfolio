@@ -1,54 +1,53 @@
-// Software triangle renderer for browsers without accelerated WebGL.
-function software3D(surface,{N,groups,positions,normals,uv,occlusion,ids,colors,eye,skin}){
- const size=512;
+// Render the same animated meshes on devices without WebGL.
+function software3D(surface,model){
+ const size=540;
  surface.width=surface.height=size;
  const ctx=surface.getContext('2d'),image=ctx.createImageData(size,size),rgba=image.data,depth=new Float32Array(size*size);
- function sample(img){
-  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
-  const g=c.getContext('2d');g.drawImage(img,0,0);
-  return {pixels:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}
- }
- const maps={14:sample(eye),20:sample(skin)};
+ const N=Math.max(...model.parts.map(p=>p.n));
  const x=new Float32Array(N),y=x.slice(),z=x.slice(),r=x.slice(),g=x.slice(),b=x.slice();
- return function(t,yaw,pitch,roll,lift,shut,wink){
- const rot=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ')).elements;
- depth.fill(-1);rgba.fill(0);
- for(const [part,m,start,count,base,len] of groups){
-  let mat=colors[m],map=maps[m],cr=mat>>16,cg=mat>>8&255,cb=mat&255;
-  let lid=(part===3||part===4)&&[14,15,16,18].includes(m)?Math.max(.025,1-(part===4?Math.max(wink,shut):shut)):1;
-  if(lid<.12&&m!==15&&m!==16)continue;
-  for(let i=base;i<base+len;i++){
-   let k=i*3,px=positions[k],py=(positions[k+1]+.024)*lid-.024,pz=positions[k+2];
-   x[i]=(px*rot[0]+py*rot[4]+pz*rot[8])*(size/.48)+size/2;
-   y[i]=size/2-(px*rot[1]+py*rot[5]+pz*rot[9]+lift)*(size/.48);
-   z[i]=px*rot[2]+py*rot[6]+pz*rot[10];
-   let nx=normals[k],ny=normals[k+1],nz=normals[k+2];
-   let X=nx*rot[0]+ny*rot[4]+nz*rot[8],Y=nx*rot[1]+ny*rot[5]+nz*rot[9],Z=nx*rot[2]+ny*rot[6]+nz*rot[10];
-   let light=Math.max(0,-X*.424+Y*.707+Z*.565),fill=Math.max(0,X*.87+Y*.218+Z*.437);
-   let spec= Math.pow(Math.max(0,-X*.239+Y*.4+Z*.884),30)*(m===12||m===4?52:17);
-   let ao=Math.pow(occlusion[i],m===14?.11:m===20?.32:.54);
-   let diffuse=.766+.235*light+.124*fill+.08*Y;
-   if(m===14||m===11||m===6)diffuse+=.12;
-   r[i]=ao*diffuse;g[i]=ao*(diffuse-.039-.036*fill);b[i]=Math.pow(ao,.66)*(diffuse+.015+.064*fill);
-   if(!map){r[i]=cr*r[i]+spec;g[i]=cg*g[i]+spec;b[i]=cb*b[i]+spec}
+ const parts=model.parts.slice().sort((a,b)=>a.add-b.add);
+ const root=new THREE.Matrix4(),mat=new THREE.Matrix4();
+ return function(yaw,pitch,roll,lift){
+ root.makeRotationFromEuler(new THREE.Euler(pitch,yaw,roll,'YXZ'));root.elements[13]=lift;
+ depth.fill(-20);rgba.fill(0);
+ for(const part of parts){
+  const {pos,norm,n,frame:f,sky,add,rgb,indices:ids,shine}=part;
+  mat.set(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],0,0,0,1);
+  if(!sky)mat.premultiply(root);
+  const m=mat.elements;
+  for(let i=0,k=0;i<n;i++,k+=3){
+   let px=pos[k],py=pos[k+1],pz=pos[k+2];
+   x[i]=(px*m[0]+py*m[4]+pz*m[8]+m[12]+3.28)*(size/6.56);
+   y[i]=(3.525-px*m[1]-py*m[5]-pz*m[9]-m[13])*(size/6.56);
+   z[i]=px*m[2]+py*m[6]+pz*m[10]+m[14];
+   if(shine[i]<0){r[i]=rgb[k]*255;g[i]=rgb[k+1]*255;b[i]=rgb[k+2]*255;continue}
+   let nx=norm[k]/127,ny=norm[k+1]/127,nz=norm[k+2]/127;
+   let X=nx*m[0]+ny*m[4]+nz*m[8],Y=nx*m[1]+ny*m[5]+nz*m[9],Z=nx*m[2]+ny*m[6]+nz*m[10];
+   let l=Math.max(0,-X*.424+Y*.707+Z*.565),s=Math.max(0,X*.87+Y*.218+Z*.437);
+   let spec=Math.pow(Math.max(0,-X*.239+Y*.4+Z*.884),28)*shine[i],edge=(1-Math.abs(Z))**3;
+   r[i]=255*(rgb[k]*(.824+.27*l+.09*s+.05*Y)+spec+edge*.145);
+   g[i]=255*(rgb[k+1]*(.732+.247*l+.112*s+.05*Y)+spec*.89+edge*.076);
+   b[i]=255*(rgb[k+2]*(.755+.199*l+.20*s+.05*Y)+spec*.94+edge*.133)
   }
-  for(let k=start;k<start+count;k+=3){
+  for(let k=0;k<ids.length;k+=3){
    let a=ids[k],d=ids[k+1],e=ids[k+2],x0=x[a],y0=y[a],x1=x[d],y1=y[d],x2=x[e],y2=y[e],h=x1-x0,l=y1-y0,p=x2-x0,q=y2-y0,det=h*q-p*l;
-   if(Math.abs(det)<.01)continue;
+   if(Math.abs(det)<.001)continue;
    const left=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),right=Math.min(size-1,Math.max(x0,x1,x2)),bottom=Math.min(size-1,Math.max(y0,y1,y2));
    for(let j=Math.max(0,Math.ceil(Math.min(y0,y1,y2)));j<=bottom;j++)for(let i=left;i<=right;i++){
     let u=((i-x0)*q-(j-y0)*p)/det,v=((j-y0)*h-(i-x0)*l)/det,w=1-u-v;
     if(u<0||v<0||w<0)continue;
     let at=j*size+i,zz=w*z[a]+u*z[d]+v*z[e];
     if(zz<=depth[at])continue;
-    depth[at]=zz;
+    if(!add)depth[at]=zz;
     let red=w*r[a]+u*r[d]+v*r[e],green=w*g[a]+u*g[d]+v*g[e],blue=w*b[a]+u*b[d]+v*b[e];
-    if(map){
-     let tx=(w*uv[2*a]+u*uv[2*d]+v*uv[2*e])*(map.w-1),ty=(w*uv[2*a+1]+u*uv[2*d+1]+v*uv[2*e+1])*(map.h-1);
-     let n=4*((ty|0)*map.w+(tx|0)),ar=map.pixels;
-     red*=ar[n+(m===14?2:0)];green*=ar[n+(m===14?0:1)];blue*=ar[n+(m===14?1:2)]
-    }
-    at*=4;rgba[at]=red;rgba[at+1]=green;rgba[at+2]=blue;rgba[at+3]=255
+    at*=4;
+    if(add){
+     const alpha=Math.min(255,rgba[at+3]+Math.max(red,green,blue));
+     if(alpha<1)continue;
+     const old=rgba[at+3]/255;
+     rgba[at]=(rgba[at]*old+red)*255/alpha;rgba[at+1]=(rgba[at+1]*old+green)*255/alpha;
+     rgba[at+2]=(rgba[at+2]*old+blue)*255/alpha;rgba[at+3]=alpha
+    }else{rgba[at]=red;rgba[at+1]=green;rgba[at+2]=blue;rgba[at+3]=255}
    }
   }
  }

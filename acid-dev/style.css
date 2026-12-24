@@ -28,9 +28,9 @@ box-shadow:inset 0 2px 1px #fffd,inset 2px 0 1px #ffffff90,inset -2px -2px 2px #
 .key:hover{translate:0 -4px;filter:brightness(1.06);scale:1.04}.key:active{translate:0 4px;scale:.98}
 .hero,.under{position:absolute;left:50%;transform:translate(-50%,-50%)}
 .hero{top:41%;width:var(--hero);height:var(--hero)}
-#neko,.ornaments{width:100%;height:100%;position:absolute;inset:0}
-#neko{touch-action:none;cursor:grab;filter:drop-shadow(0 16px 13px #330d5559);border-radius:45%;outline-offset:-20px}
-#neko:active{cursor:grabbing}
+#yuna,.ornaments{width:100%;height:100%;position:absolute;inset:0}
+#yuna{width:109%;height:109%;left:-4.5%;top:-4.5%;touch-action:none;cursor:grab;filter:drop-shadow(0 16px 13px #330d5559);border-radius:34%;outline-offset:-20px}
+#yuna:active{cursor:grabbing}
 .ornaments{pointer-events:none}
 .ornaments svg{position:absolute;animation:float 3s ease-in-out infinite alternate;color:#fff5a8;filter:drop-shadow(0 2px #7f327d7a) drop-shadow(0 0 7px #ffdde75c)}
 @keyframes float{to{translate:0 -9px;scale:1.08}}
